@@ -24,4 +24,4 @@ Die Release-Metadaten müssen eine passende APK-Datei und einen SHA-256-Digest e
 
 Die APK wird als Debug-Build erstellt und von Android Build Tools auf Paketkennung, Version, Signatur und Alignment geprüft. In der Build-Umgebung war kein verbundenes Android-Gerät und kein startbereiter Emulator vorhanden. Ein tatsächlicher Installations-, Start-, Benachrichtigungs- und Interaktionstest auf dem Smartphone ist daher nicht belegt.
 
-Die automatischen Prüfungen und der APK-Build sind erfolgreich abgeschlossen. Version 1.1.0 wird als Debug-Testbuild veröffentlicht. Der Android-Debug-Zertifikat-Fingerabdruck stimmt mit dem APK aus v1.0.0 überein. Siehe Repository und Release-Link in der README. Ein echter Installations-/Starttest auf Smartphone oder Emulator bleibt offen.
+Die automatischen Prüfungen und der APK-Build sind erfolgreich abgeschlossen. Version 1.1.0 ist als Debug-Testbuild im öffentlichen GitHub-Release verfügbar. Der Android-Debug-Zertifikat-Fingerabdruck stimmt mit dem APK aus v1.0.0 überein. Siehe Repository und Release-Link in der README. Ein echter Installations-/Starttest auf Smartphone oder Emulator bleibt offen.
