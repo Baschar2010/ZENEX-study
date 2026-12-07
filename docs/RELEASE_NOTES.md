@@ -1,4 +1,4 @@
-# ZENEX study 1.1.0 (lokaler QA-Build, noch nicht veröffentlicht)
+# ZENEX study 1.1.0
 
 - Update-Prüfung für stabile GitHub-Releases beim Start, bei Rückkehr zur App und im Sechs-Stunden-Abstand; Update-Seite im Profil und optionale Android-Benachrichtigungen.
 - Gemini API-Schlüssel werden im HTTP-Header statt in der URL übertragen.
