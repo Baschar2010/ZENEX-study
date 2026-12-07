@@ -1,5 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { AppShell } from './components/layout/AppShell';
 import { ToastProvider } from './components/ui';
 import { useSettings } from './store/settings';
@@ -17,6 +19,32 @@ import { DocumentViewerPage } from './pages/DocumentViewer';
 import { ProgressPage } from './pages/Progress';
 import { ProfilePage } from './pages/Profile';
 import { OnboardingPage } from './pages/Onboarding';
+import { UpdateBanner } from './components/UpdateBanner';
+import { UPDATE_CHECK_INTERVAL_MS, useUpdateStore } from './lib/updates';
+
+function UpdateManager() {
+  const check = useUpdateStore((state) => state.check);
+  useEffect(() => {
+    void check();
+    const timer = window.setInterval(() => void check(), UPDATE_CHECK_INTERVAL_MS);
+    let removeListener: (() => void) | undefined;
+    let disposed = false;
+    if (Capacitor.isNativePlatform()) {
+      void CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) void check();
+      }).then((handle) => {
+        if (disposed) void handle.remove();
+        else removeListener = () => { void handle.remove(); };
+      });
+    }
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      removeListener?.();
+    };
+  }, [check]);
+  return <UpdateBanner />;
+}
 
 function OnboardingGate({ children }: { children: ReactNode }) {
   const onboarded = useSettings((state) => state.onboarded);
@@ -47,6 +75,7 @@ export default function App() {
 
   return (
     <ToastProvider>
+      <UpdateManager />
       <HashRouter>
         <Routes>
           <Route path="/willkommen" element={<OnboardingPage />} />

@@ -201,8 +201,8 @@ export async function analyzeDocument(document: {
       { maxTokens: 1600 },
     );
     return normalizeAnalysis(data, base, 'ai');
-  } catch {
-    return base;
+  } catch (error) {
+    return { ...base, summary: `${base.summary}\n\nKI-Analyse nicht verfügbar (${error instanceof Error ? error.message : 'unbekannter Fehler'}); diese Einschätzung stammt aus der lokalen Heuristik.` };
   }
 }
 

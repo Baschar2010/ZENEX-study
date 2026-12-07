@@ -34,14 +34,17 @@ import { downloadBlob } from '../lib/utils';
 import { GRADE_LEVELS, SCHOOL_TYPES, type AiProviderId, type ThemeMode } from '../lib/types';
 import { Badge, Button, Card, ConfirmDialog, Field, InlineNote, Input, PageHeader, Segmented, Select, Switch, Tabs, Textarea, useToast } from '../components/ui';
 import { cn, formatBytes, todayIso } from '../lib/utils';
+import { CURRENT_VERSION } from '../lib/updates';
+import { UpdatesSettings } from '../components/UpdatesSettings';
 
-type ProfileTab = 'profil' | 'design' | 'ki' | 'daten' | 'info';
+type ProfileTab = 'profil' | 'design' | 'ki' | 'daten' | 'updates' | 'info';
 
 const TAB_ITEMS: { id: ProfileTab; label: string; icon: typeof UserRound }[] = [
   { id: 'profil', label: 'Profil', icon: UserRound },
   { id: 'design', label: 'Design', icon: Palette },
   { id: 'ki', label: 'KI', icon: Sparkles },
   { id: 'daten', label: 'Daten', icon: Database },
+  { id: 'updates', label: 'Updates', icon: RefreshCw },
   { id: 'info', label: 'Info', icon: Info },
 ];
 
@@ -58,7 +61,6 @@ const ACCENTS: { id: 'iris' | 'mint' | 'amber' | 'rose'; label: string; color: s
   { id: 'rose', label: 'Rose', color: '#f43f5e' },
 ];
 
-const APP_VERSION = '1.0.0';
 
 export function ProfilePage() {
   const navigate = useNavigate();
@@ -545,12 +547,14 @@ export function ProfilePage() {
         </div>
       ) : null}
 
+      {tab === 'updates' ? <UpdatesSettings /> : null}
+
       {tab === 'info' ? (
         <div className="settings-layout">
           <Card className="about-card">
             <div className="about-head">
               <span className="about-mark">Z</span>
-              <div><h2>ZENEX study</h2><p className="muted">Version {APP_VERSION} · offline-first Lernplattform</p></div>
+              <div><h2>ZENEX study</h2><p className="muted">Version {CURRENT_VERSION} · offline-first Lernplattform</p></div>
             </div>
             <p className="about-text">ZENEX study verbindet einen Lernlehrer, Materialgeneratoren, Dokumentenanalyse, Lernkarten mit verteilter Wiederholung, Quizze, Lernplanung und Lösungsprüfung in einer App. Alles ist als Gast nutzbar; Daten bleiben lokal.</p>
             <div className="about-badges">

@@ -7,7 +7,7 @@
 - Webverzeichnis: `dist`
 - Mindestversion: Android 6.0 (API 23)
 - Ziel-/Compile-SDK: API 35
-- Version: `1.0` (VersionCode `1`)
+- Version: `1.1.0` (VersionCode `2`)
 
 `npm run android:sync` baut zunächst die Web-App und synchronisiert sie mit den Capacitor-Plugins in `android/`. Nach Änderungen an nativen Plugins oder Capacitor-Einstellungen diesen Befehl erneut ausführen.
 
@@ -48,13 +48,15 @@ Eine Debug-APK ist für Installation und Vorschau bestimmt. Für ein öffentlich
 
 ## GitHub-Release
 
-Veröffentliche die APK als Release-Asset, beispielsweise mit GitHub CLI:
+Die in diesem Projekt bereitgestellte Datei ist ein Debug-Testbuild (für v1.1.0 unter `release/`). Für ein Update von v1.0.0 wurde dieselbe Android-Debug-Signatur verifiziert. Dies ist kein dauerhaft gesicherter Produktionsschlüssel. Für langfristig verteilte Updates muss derselbe sichere Release-Keystore dauerhaft aufbewahrt und für alle Versionen verwendet werden.
+
+Veröffentliche eine geprüfte APK als Release-Asset, beispielsweise mit GitHub CLI:
 
 ```powershell
 gh auth status
-gh release create v1.0.0 android\app\build\outputs\apk\debug\app-debug.apk `
-  --repo Baschar2010/zenex-study --title "ZENEX study 1.0.0" `
+gh release create v1.1.0 release\ZENEX-study-1.1.0-debug.apk `
+  --repo Baschar2010/ZENEX-study --title "ZENEX study 1.1.0" `
   --notes-file docs\RELEASE_NOTES.md
 ```
 
-Die Repository-URL und Release-Version können abweichen. Kennzeichne eine Debug-APK im Release klar als Testbuild.
+Kennzeichne eine Debug-APK im Release klar als Testbuild. Für spätere Versionen Version, APK-Dateiname und `versionCode` gemeinsam erhöhen.

@@ -22,6 +22,7 @@ import {
 } from '../ai/prompts';
 import {
   buildOfflineTasks,
+  allTopics,
   findTopics,
   GENERAL_TOPIC,
   getTopicByTitle,
@@ -250,10 +251,18 @@ function baseDoc(kind: GeneratedDocument['kind'], title: string, params: Generat
 }
 
 function offlineTopics(params: GenerateParams): TopicEntry[] {
+  const grade = Number(params.gradeLevel.match(/\d+/)?.[0]);
+  const inGrade = (topic: TopicEntry) => !Number.isFinite(grade) || topic.gradeLevels.includes(grade);
   const found = findTopics(params.topics, params.subject, 3);
-  if (found.length) return found;
+  const gradeMatches = found.filter(inGrade);
+  if (gradeMatches.length) return gradeMatches;
+  if (grade) {
+    const gradeTopics = allTopics.filter((topic) => topic.subject === params.subject && inGrade(topic));
+    if (gradeTopics.length) return gradeTopics.slice(0, 3);
+  }
   const fromSubject = getTopicByTitle(params.subject, params.topics);
-  return fromSubject.length ? fromSubject : [GENERAL_TOPIC];
+  const subjectMatches = fromSubject.filter(inGrade);
+  return subjectMatches.length ? subjectMatches : [GENERAL_TOPIC];
 }
 
 function offlineExam(params: GenerateParams): GenerateOutcome {
@@ -438,6 +447,7 @@ export async function generateStudySheet(params: GenerateParams): Promise<Genera
 export async function generateQuiz(params: GenerateParams): Promise<{ quiz: Quiz; notice: string; usedAi: boolean }> {
   const availability = aiAvailability();
   const documents = await loadDocuments(params.documentIds);
+  let aiFailure = '';
   if (availability.ready) {
     try {
       const { data } = await aiJson<{ questions?: unknown[] }>(
@@ -468,8 +478,9 @@ export async function generateQuiz(params: GenerateParams): Promise<{ quiz: Quiz
         };
         return { quiz, notice: `KI-generiert mit ${availability.label}.`, usedAi: true };
       }
-    } catch {
-      // fall through to offline
+      aiFailure = 'Die KI-Antwort enthielt keine gültigen Quizfragen.';
+    } catch (error) {
+      aiFailure = error instanceof Error ? error.message : 'unbekannter Fehler';
     }
   }
   const topics = offlineTopics(params);
@@ -505,7 +516,7 @@ export async function generateQuiz(params: GenerateParams): Promise<{ quiz: Quiz
   };
   return {
     quiz,
-    notice: `Offline-Modus: ${selected.length} Fragen aus der lokalen Wissensbasis. Für freie Themen eine KI verbinden.`,
+    notice: `${aiFailure ? `KI nicht verfügbar (${aiFailure}). ` : ''}Offline-Modus: ${selected.length} Fragen aus der lokalen Wissensbasis. Für freie Themen eine KI verbinden.`,
     usedAi: false,
   };
 }
@@ -558,6 +569,7 @@ export async function generateFlashcards(params: GenerateParams): Promise<{ deck
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
+  let aiFailure = '';
   const makeCard = (front: string, back: string): Card => ({
     id: uid('card'),
     deckId: deck.id,
@@ -587,8 +599,9 @@ export async function generateFlashcards(params: GenerateParams): Promise<{ deck
         .map((card) => makeCard(card.front!.trim(), card.back!.trim()))
         .slice(0, params.taskCount);
       if (cards.length) return { deck, cards, notice: `KI-generiert mit ${availability.label}.`, usedAi: true };
-    } catch {
-      // offline fallback below
+      aiFailure = 'Die KI-Antwort enthielt keine gültigen Lernkarten.';
+    } catch (error) {
+      aiFailure = error instanceof Error ? error.message : 'unbekannter Fehler';
     }
   }
   const topics = offlineTopics(params);
@@ -613,7 +626,7 @@ export async function generateFlashcards(params: GenerateParams): Promise<{ deck
   return {
     deck,
     cards,
-    notice: `Offline-Modus: ${cards.length} Karten aus der lokalen Wissensbasis.`,
+    notice: `${aiFailure ? `KI nicht verfügbar (${aiFailure}). ` : ''}Offline-Modus: ${cards.length} Karten aus der lokalen Wissensbasis.`,
     usedAi: false,
   };
 }

@@ -87,4 +87,45 @@ describe('offline generators', () => {
       expect(new Date(card.due).getTime()).toBeLessThanOrEqual(Date.now());
     }
   });
+
+  it('uses grade-appropriate class 10 Realschule mathematics for a quadratic functions worksheet', async () => {
+    const result = await generateWorksheet({
+      ...params,
+      gradeLevel: 'Klasse 10',
+      schoolType: 'Realschule',
+      subject: 'Mathematik',
+      topics: 'Quadratische Funktionen',
+    });
+    expect(result.usedAi).toBe(false);
+    expect(result.doc.gradeLevel).toBe('Klasse 10');
+    expect(result.doc.schoolType).toBe('Realschule');
+    expect(result.doc.worksheet?.title).toContain('Quadratische Funktionen');
+    const tasks = result.doc.worksheet!.sections.flatMap((section) => section.tasks);
+    expect(tasks.length).toBeGreaterThan(0);
+    expect(result.doc.worksheet!.solutions).toHaveLength(tasks.length);
+    expect(tasks.every((task) => task.prompt.trim() && task.solution.trim() && task.rubric.length > 0)).toBe(true);
+  });
+
+  it('creates class 10 Realschule practice on exponentials, trigonometry and probability', async () => {
+    const make = (topics: string) => generateWorksheet({
+      ...params,
+      gradeLevel: 'Klasse 10',
+      schoolType: 'Realschule',
+      topics,
+      taskCount: 5,
+    });
+    const [growth, trig, probability] = await Promise.all([
+      make('Zinseszins exponentielles Wachstum'),
+      make('Trigonometrie Tangens'),
+      make('Baumdiagramm Wahrscheinlichkeit'),
+    ]);
+    const getTasks = (result: Awaited<ReturnType<typeof generateWorksheet>>) => result.doc.worksheet!.sections.flatMap((section) => section.tasks);
+
+    expect(growth.doc.worksheet?.title).toContain('Potenzen und exponentielles Wachstum');
+    expect(getTasks(growth).some((task) => task.solution.includes('q = 1 +'))).toBe(true);
+    expect(trig.doc.worksheet?.title).toContain('Trigonometrie');
+    expect(getTasks(trig).some((task) => task.solution.includes('arctan'))).toBe(true);
+    expect(probability.doc.worksheet?.title).toContain('Zufallsexperimente');
+    expect(getTasks(probability).some((task) => task.solution.includes('P('))).toBe(true);
+  });
 });

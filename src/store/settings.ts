@@ -13,7 +13,7 @@ export const PROVIDER_META: Record<AiProviderId, { label: string; defaultModel: 
   },
   openai: {
     label: 'OpenAI-kompatibel',
-    defaultModel: 'gpt-4o-mini',
+    defaultModel: 'gpt-5.2-chat-latest',
     defaultBaseUrl: 'https://api.openai.com/v1',
     keyUrl: 'https://platform.openai.com/api-keys',
     needsKey: true,
@@ -21,7 +21,7 @@ export const PROVIDER_META: Record<AiProviderId, { label: string; defaultModel: 
   },
   gemini: {
     label: 'Google Gemini',
-    defaultModel: 'gemini-2.0-flash',
+    defaultModel: 'gemini-3.5-flash',
     defaultBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     keyUrl: 'https://aistudio.google.com/apikey',
     needsKey: true,
@@ -29,7 +29,7 @@ export const PROVIDER_META: Record<AiProviderId, { label: string; defaultModel: 
   },
   anthropic: {
     label: 'Anthropic Claude',
-    defaultModel: 'claude-3-5-sonnet-latest',
+    defaultModel: 'claude-sonnet-4-5-20250929',
     defaultBaseUrl: 'https://api.anthropic.com/v1',
     keyUrl: 'https://console.anthropic.com/settings/keys',
     needsKey: true,

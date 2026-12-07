@@ -964,4 +964,137 @@ export const mathTopics: TopicEntry[] = [
       }),
     ],
   },
+  {
+    id: 'potenzen-exponentielles-wachstum',
+    subject: 'Mathematik',
+    title: 'Potenzen und exponentielles Wachstum',
+    aliases: ['potenzgesetze', 'exponentialgleichung', 'exponentielles wachstum', 'zinseszins', 'wachstumsfaktor'],
+    gradeLevels: [10],
+    summary: 'Potenzen vereinfachen Terme. Bei exponentiellem Wachstum wird in gleichen Zeitabschnitten jeweils mit demselben Faktor multipliziert.',
+    keyPoints: ['a^m · a^n = a^(m+n)', 'a^m : a^n = a^(m−n) für a ≠ 0', 'Wachstumsfaktor q = 1 + p/100, Abnahmefaktor q = 1 − p/100', 'K_n = K_0 · q^n; q und n müssen zur Zeiteinheit passen.'],
+    definitions: [
+      { term: 'Wachstumsfaktor q', definition: 'Multiplikativer Faktor pro Zeitabschnitt; bei Wachstum um p Prozent ist q = 1 + p/100.' },
+      { term: 'Zinseszins', definition: 'Zinsen werden zum Kapital addiert und in den folgenden Zeitabschnitten mitverzinst.' },
+      { term: 'Exponentielles Wachstum', definition: 'In gleichen Zeitabschnitten wird eine Größe jeweils mit demselben Faktor multipliziert.' },
+    ],
+    formulas: [
+      { term: 'Potenzgesetz', formula: 'a^m · a^n = a^(m+n); a^m : a^n = a^(m−n)' },
+      { term: 'Wachstum', formula: 'K_n = K_0 · q^n; q = 1 + p/100' },
+      { term: 'Abnahme', formula: 'K_n = K_0 · q^n; q = 1 − p/100' },
+    ],
+    examples: [
+      { title: 'Zinseszins', steps: ['K_0 = 1.000 €, p = 5 %, q = 1,05', 'Nach 2 Jahren: K_2 = 1.000 · 1,05²', 'K_2 = 1.102,50 €'] },
+      { title: 'Potenzgesetz', steps: ['x³ · x² = x^(3+2)', 'Ergebnis: x⁵'] },
+    ],
+    mnemonic: 'Beim Wachstum bleibt der Faktor pro Zeitabschnitt gleich; Prozentpunkte nicht jedes Jahr addieren.',
+    misconceptions: ['Bei Zinseszins werden die Zinsen mitverzinst.', 'Ein Prozent Wachstum bedeutet q = 1,01, nicht q = 0,01.', 'Die Zeiteinheit im Exponenten muss zur Einheit des Wachstumsfaktors passen.'],
+    quickQuestions: [
+      { q: 'Wie lautet der Wachstumsfaktor bei 3 % Zunahme?', a: 'q = 1,03.', type: 'short-answer' },
+      { q: 'Wie viel sind 2.000 € nach einem Jahr bei 4 % Zinseszins?', a: '2.080 €.', type: 'calculation' },
+      { q: 'Vereinfache a⁴ · a³.', a: 'a⁷.', type: 'short-answer' },
+    ],
+    taskFactories: [
+      (rng) => {
+        const principal = rng.int(5, 25) * 100;
+        const percent = rng.int(2, 6);
+        const years = rng.int(2, 4);
+        const factor = 1 + percent / 100;
+        const end = principal * factor ** years;
+        return makeTask({
+          type: 'calculation', points: 4,
+          prompt: `Ein Guthaben von ${euro(principal)} wird ${years} Jahre lang jährlich mit ${percent} % verzinst. Berechne das Endkapital mit Zinseszins.`,
+          solution: `q = 1 + ${percent}/100 = ${fmt(factor, 2)}.\nK_${years} = ${euro(principal)} · ${fmt(factor, 2)}^${years} = ${euro(end)}.`,
+          rubric: ['Wachstumsfaktor korrekt bestimmt (1 P.)', 'Zinseszinsformel korrekt (1 P.)', 'Potenz berechnet (1 P.)', 'Endkapital mit Einheit (1 P.)'], lines: 5,
+        });
+      },
+      (rng) => {
+        const m = rng.int(2, 5);
+        const n = rng.int(1, 4);
+        return makeTask({ type: 'short-answer', points: 2, prompt: `Vereinfache den Term x^${m} · x^${n}.`, solution: `x^${m} · x^${n} = x^(${m}+${n}) = x^${m + n}.`, rubric: ['Exponenten addiert (1 P.)', 'Term korrekt vereinfacht (1 P.)'], lines: 3 });
+      },
+    ],
+  },
+  {
+    id: 'trigonometrie-rechtwinkliges-dreieck',
+    subject: 'Mathematik',
+    title: 'Trigonometrie im rechtwinkligen Dreieck',
+    aliases: ['sinus', 'kosinus', 'cosinus', 'tangens', 'trigonometrie', 'steigungswinkel'],
+    gradeLevels: [10],
+    summary: 'Sinus, Kosinus und Tangens verknüpfen Seiten und Winkel eines rechtwinkligen Dreiecks. Gegen- und Ankathete beziehen sich auf den betrachteten spitzen Winkel.',
+    keyPoints: ['sin(α) = Gegenkathete / Hypotenuse', 'cos(α) = Ankathete / Hypotenuse', 'tan(α) = Gegenkathete / Ankathete', 'Der Taschenrechner muss für Gradmaße auf DEG stehen.'],
+    definitions: [
+      { term: 'Hypotenuse', definition: 'Die dem rechten Winkel gegenüberliegende, längste Seite.' },
+      { term: 'Gegenkathete', definition: 'Die dem betrachteten Winkel gegenüberliegende Kathete.' },
+      { term: 'Ankathete', definition: 'Die am betrachteten Winkel anliegende Kathete, nicht die Hypotenuse.' },
+    ],
+    formulas: [
+      { term: 'Sinus', formula: 'sin(α) = Gegenkathete / Hypotenuse' },
+      { term: 'Kosinus', formula: 'cos(α) = Ankathete / Hypotenuse' },
+      { term: 'Tangens', formula: 'tan(α) = Gegenkathete / Ankathete' },
+    ],
+    examples: [{ title: 'Winkel berechnen', steps: ['Gegenkathete = 3 cm, Ankathete = 4 cm', 'tan(α) = 3/4 = 0,75', 'α = arctan(0,75) ≈ 36,9°'] }],
+    mnemonic: 'SOH-CAH-TOA: Sinus Gegen/Hypotenuse, Kosinus An/Hypotenuse, Tangens Gegen/An.',
+    misconceptions: ['Gegen- und Ankathete hängen vom betrachteten Winkel ab.', 'Beim Winkelmaß Gradmodus (DEG) verwenden.', 'Zwischenergebnisse nicht zu früh runden.'],
+    quickQuestions: [
+      { q: 'Welche Seiten stehen in tan(α)?', a: 'Gegenkathete durch Ankathete.', type: 'short-answer' },
+      { q: 'Eine Gegenkathete ist 3 cm, die Hypotenuse 5 cm. Wie groß ist sin(α)?', a: 'sin(α) = 3/5 = 0,6.', type: 'calculation' },
+    ],
+    taskFactories: [
+      (rng) => {
+        const opposite = rng.int(3, 12);
+        const adjacent = rng.int(4, 15);
+        const angle = Math.atan(opposite / adjacent) * 180 / Math.PI;
+        return makeTask({ type: 'calculation', points: 3, prompt: `In einem rechtwinkligen Dreieck sind Gegenkathete ${opposite} cm und Ankathete ${adjacent} cm. Berechne den Winkel α auf eine Nachkommastelle.`, solution: `tan(α) = ${opposite}/${adjacent}.\nα = arctan(${fmt(opposite / adjacent, 3)}) ≈ ${fmt(angle, 1)}°.`, rubric: ['Passendes Verhältnis Tangens (1 P.)', 'Umkehrfunktion arctan (1 P.)', 'Ergebnis in Grad (1 P.)'], lines: 4 });
+      },
+      (rng) => {
+        const opposite = rng.int(3, 8);
+        const hypotenuse = opposite + rng.int(2, 7);
+        const adjacent = Math.sqrt(hypotenuse ** 2 - opposite ** 2);
+        return makeTask({ type: 'calculation', points: 3, prompt: `In einem rechtwinkligen Dreieck ist die Hypotenuse ${hypotenuse} cm und die Gegenkathete zu α ${opposite} cm. Berechne die Ankathete auf eine Nachkommastelle.`, solution: `Mit dem Satz des Pythagoras: a² = ${hypotenuse}² − ${opposite}² = ${hypotenuse ** 2 - opposite ** 2}.\na = √${hypotenuse ** 2 - opposite ** 2} ≈ ${fmt(adjacent, 1)} cm.`, rubric: ['Pythagoras richtig umgestellt (1 P.)', 'Wurzel gezogen (1 P.)', 'Länge mit Einheit (1 P.)'], lines: 4 });
+      },
+    ],
+  },
+  {
+    id: 'wahrscheinlichkeit-baumdiagramm',
+    subject: 'Mathematik',
+    title: 'Mehrstufige Zufallsexperimente',
+    aliases: ['baumdiagramm', 'pfadregel', 'zweistufige zufallsexperimente', 'produktregel', 'summenregel'],
+    gradeLevels: [10],
+    summary: 'Baumdiagramme bilden mehrstufige Zufallsexperimente ab. Entlang eines Pfades werden Wahrscheinlichkeiten multipliziert, verschiedene passende Pfade addiert.',
+    keyPoints: ['Produktregel: Wahrscheinlichkeiten entlang eines Pfades multiplizieren.', 'Summenregel: Wahrscheinlichkeiten disjunkter passender Pfade addieren.', 'Mit Zurücklegen bleiben die Wahrscheinlichkeiten gleich.', 'Ohne Zurücklegen ändern sich die Anzahlen nach jeder Ziehung.'],
+    definitions: [
+      { term: 'Pfad', definition: 'Eine Folge von Ergebnissen vom Start bis zu einem Endpunkt im Baumdiagramm.' },
+      { term: 'Produktregel', definition: 'Die Wahrscheinlichkeit eines vollständigen Pfades ist das Produkt der Zweigwahrscheinlichkeiten.' },
+      { term: 'Summenregel', definition: 'Die Wahrscheinlichkeit eines Ereignisses ist die Summe der Wahrscheinlichkeiten seiner disjunkten Pfade.' },
+    ],
+    formulas: [
+      { term: 'Produktregel', formula: 'P(A und B) = P(A) · P(B|A)' },
+      { term: 'Summenregel', formula: 'P(E) = Summe der Wahrscheinlichkeiten aller zu E gehörenden disjunkten Pfade' },
+    ],
+    examples: [{ title: 'Zweimal eine rote Kugel ohne Zurücklegen', steps: ['Urne: 3 rote, 2 blaue Kugeln', 'P(rot, dann rot) = 3/5 · 2/4', 'P = 6/20 = 0,3 = 30 %'] }],
+    mnemonic: 'Entlang des Weges multiplizieren, passende Wege zusammenzählen.',
+    misconceptions: ['Ohne Zurücklegen ändern sich Zähler und Gesamtzahl.', 'Die Summenregel gilt für disjunkte Pfade.', '„Mindestens einmal“ umfasst mehrere Pfade.'],
+    quickQuestions: [
+      { q: 'Wie berechnet man die Wahrscheinlichkeit eines vollständigen Pfades?', a: 'Die Zweigwahrscheinlichkeiten entlang des Pfades multiplizieren.', type: 'short-answer' },
+      { q: 'In einer Urne sind 2 rote und 3 blaue Kugeln. P(zweimal rot mit Zurücklegen)?', a: '2/5 · 2/5 = 4/25 = 16 %.', type: 'calculation' },
+    ],
+    taskFactories: [
+      (rng) => {
+        const red = rng.int(2, 5);
+        const blue = rng.int(2, 5);
+        const total = red + blue;
+        const numerator = red * (red - 1);
+        const denominator = total * (total - 1);
+        const probability = numerator / denominator;
+        return makeTask({ type: 'calculation', points: 3, prompt: `In einer Urne liegen ${red} rote und ${blue} blaue Kugeln. Es werden zwei Kugeln ohne Zurücklegen gezogen. Berechne die Wahrscheinlichkeit für zweimal Rot.`, solution: `P(R,R) = ${red}/${total} · ${red - 1}/${total - 1} = ${numerator}/${denominator} = ${fmt(probability * 100, 1)} %.`, rubric: ['Erste Ziehung richtig (1 P.)', 'Wahrscheinlichkeit ohne Zurücklegen angepasst (1 P.)', 'Pfad multipliziert und Ergebnis angegeben (1 P.)'], lines: 4 });
+      },
+      (rng) => {
+        const red = rng.int(2, 5);
+        const blue = rng.int(2, 5);
+        const total = red + blue;
+        const probability = 1 - (blue / total) ** 2;
+        return makeTask({ type: 'calculation', points: 3, prompt: `In einer Urne liegen ${red} rote und ${blue} blaue Kugeln. Es wird zweimal mit Zurücklegen gezogen. Berechne die Wahrscheinlichkeit, mindestens einmal Rot zu ziehen.`, solution: `Gegenereignis: zweimal Blau.\nP(mindestens einmal Rot) = 1 − (${blue}/${total})² = ${fmt(probability * 100, 1)} %.`, rubric: ['Gegenereignis erkannt (1 P.)', 'Gegenwahrscheinlichkeit korrekt berechnet (1 P.)', 'Ergebnis in Prozent (1 P.)'], lines: 4 });
+      },
+    ],
+  },
 ];

@@ -64,7 +64,7 @@ function networkError(error: unknown): AiError {
   }
   const message = error instanceof Error ? error.message : String(error);
   return new AiError(
-    `Netzwerkfehler: ${message}. Prüfe Internetverbindung, Base-URL und CORS-Freigaben des Anbieters.`,
+    `Netzwerkfehler${message ? ` (${message})` : ''}. Prüfe Internetverbindung, Base-URL und CORS-Freigaben des Anbieters.`,
     'network',
     true,
   );
@@ -96,7 +96,7 @@ function openAiMessages(messages: AiMessage[]) {
 
 async function callOpenAiCompatible(config: AiConfig, key: string | null, messages: AiMessage[], options: ChatOptions): Promise<AiResult> {
   const base = cleanBase(config.baseUrl) || 'https://api.openai.com/v1';
-  const model = config.model.trim() || 'gpt-4o-mini';
+  const model = config.model.trim() || 'gpt-5.2-chat-latest';
   if (!key && !/localhost|127\.0\.0\.1|192\.168\.|10\./.test(base)) {
     throw new AiError('Für diesen Anbieter ist ein API-Schlüssel erforderlich.', 'no-key');
   }
@@ -131,7 +131,7 @@ async function callOpenAiCompatible(config: AiConfig, key: string | null, messag
 async function callGemini(config: AiConfig, key: string | null, messages: AiMessage[], options: ChatOptions): Promise<AiResult> {
   if (!key) throw new AiError('Für Gemini ist ein API-Schlüssel erforderlich.', 'no-key');
   const base = cleanBase(config.baseUrl) || 'https://generativelanguage.googleapis.com/v1beta';
-  const model = config.model.trim() || 'gemini-2.0-flash';
+  const model = config.model.trim() || 'gemini-3.5-flash';
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
   const contents = messages
     .filter((m) => m.role !== 'system')
@@ -155,8 +155,8 @@ async function callGemini(config: AiConfig, key: string | null, messages: AiMess
   };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   const payload = (await requestJson(
-    `${base}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+    `${base}/models/${encodeURIComponent(model)}:generateContent`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) },
     options.timeoutMs ?? DEFAULT_TIMEOUT,
     options.signal,
   )) as {
@@ -180,7 +180,7 @@ async function callGemini(config: AiConfig, key: string | null, messages: AiMess
 async function callAnthropic(config: AiConfig, key: string | null, messages: AiMessage[], options: ChatOptions): Promise<AiResult> {
   if (!key) throw new AiError('Für Anthropic ist ein API-Schlüssel erforderlich.', 'no-key');
   const base = cleanBase(config.baseUrl) || 'https://api.anthropic.com/v1';
-  const model = config.model.trim() || 'claude-3-5-sonnet-latest';
+  const model = config.model.trim() || 'claude-sonnet-4-5-20250929';
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
   const converted = messages
     .filter((m) => m.role !== 'system')

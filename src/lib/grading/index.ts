@@ -2,7 +2,7 @@ import { aiAvailability, aiChat, aiJson, imageMessage } from '../ai';
 import { correctionPrompt } from '../ai/prompts';
 import type { CorrectionResult } from '../types';
 import { extractDocument, fileToDataUrl, pdfToImageDataUrls } from '../documents';
-import { clamp, normalizeText, percent, stripMarkdown } from '../utils';
+import { clamp, extractJson, normalizeText, percent, stripMarkdown } from '../utils';
 
 export interface CheckRequest {
   title: string;
@@ -226,17 +226,17 @@ export async function checkSolution(request: CheckRequest): Promise<CorrectionRe
       { role: 'system' as const, content: prompt.system },
       { role: 'user' as const, content: prompt.user, images: images.map((image) => imageMessage(image)) },
     ];
-    let result;
-    try {
-      result = await aiJson<AiCorrection>({ system: prompt.system, user: prompt.user }, { maxTokens: 3000 });
-    } catch {
+    let data: AiCorrection;
+    if (images.length) {
       const response = await aiChat(messages, { maxTokens: 3000 });
-      const cleaned = response.text.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
-      const start = cleaned.indexOf('{');
-      const end = cleaned.lastIndexOf('}');
-      result = { data: JSON.parse(start >= 0 ? cleaned.slice(start, end + 1) : cleaned) as AiCorrection, result: response };
+      const parsed = extractJson<AiCorrection>(response.text);
+      if (!parsed) throw new Error('Die Bildkorrektur lieferte kein gültiges JSON.');
+      data = parsed;
+    } else {
+      const result = await aiJson<AiCorrection>({ system: prompt.system, user: prompt.user }, { maxTokens: 3000 });
+      data = result.data;
     }
-    const normalized = normalizeAiCorrection(result.data, request, mode, text);
+    const normalized = normalizeAiCorrection(data, request, mode, text);
     if (images.length) normalized.imageDataUrl = images[0];
     if (ocrUncertain) normalized.uncertain = true;
     if (!normalized.feedback) {
