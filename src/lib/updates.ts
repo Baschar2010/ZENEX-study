@@ -4,7 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 
 export const UPDATE_REPOSITORY = 'Baschar2010/ZENEX-study';
-export const CURRENT_VERSION = '1.1.0';
+export const CURRENT_VERSION = '1.2.0';
 export const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const RELEASE_API = `https://api.github.com/repos/${UPDATE_REPOSITORY}/releases/latest`;
 const TRUSTED_RELEASE_PREFIX = `https://github.com/${UPDATE_REPOSITORY}/releases/`;

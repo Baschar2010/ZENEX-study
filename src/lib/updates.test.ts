@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { compareVersions, parseLatestRelease, UPDATE_CHECK_INTERVAL_MS, UPDATE_REPOSITORY, useUpdateStore } from './updates';
+import { compareVersions, CURRENT_VERSION, parseLatestRelease, UPDATE_CHECK_INTERVAL_MS, UPDATE_REPOSITORY, useUpdateStore } from './updates';
 
 const release = (tag: string) => ({
   tag_name: tag,
@@ -23,11 +23,13 @@ describe('update checks', () => {
   });
 
   it('shows only newer stable releases with a trusted HTTPS APK and SHA-256 digest', () => {
+    expect(CURRENT_VERSION).toBe('1.2.0');
     expect(parseLatestRelease(release('v1.0.0'))).toBeNull();
-    expect(parseLatestRelease(release('v1.1.1'))).toMatchObject({ version: '1.1.1', sha256: 'a'.repeat(64), notes: 'Fehlerbehebungen und Verbesserungen.' });
-    expect(parseLatestRelease({ ...release('v1.1.1'), prerelease: true })).toBeNull();
-    expect(() => parseLatestRelease({ ...release('v1.1.1'), html_url: 'https://evil.example/release' })).toThrow(/Repository/);
-    expect(() => parseLatestRelease({ ...release('v1.1.1'), assets: [] })).toThrow(/SHA-256/);
+    expect(parseLatestRelease(release('v1.2.0'))).toBeNull();
+    expect(parseLatestRelease(release('v1.2.1'))).toMatchObject({ version: '1.2.1', sha256: 'a'.repeat(64), notes: 'Fehlerbehebungen und Verbesserungen.' });
+    expect(parseLatestRelease({ ...release('v1.2.1'), prerelease: true })).toBeNull();
+    expect(() => parseLatestRelease({ ...release('v1.2.1'), html_url: 'https://evil.example/release' })).toThrow(/Repository/);
+    expect(() => parseLatestRelease({ ...release('v1.2.1'), assets: [] })).toThrow(/SHA-256/);
   });
 
   it('checks the public repository and produces no update alert when current', async () => {
