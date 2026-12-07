@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import {
   ChartNoAxesColumn,
   FolderOpen,
@@ -12,6 +14,7 @@ import {
   Sun,
   UserRound,
 } from 'lucide-react';
+import { Keyboard } from '@capacitor/keyboard';
 import { Logo, LogoMark } from '../Logo';
 import { useSettings } from '../../store/settings';
 import { useData } from '../../store/data';
@@ -30,6 +33,25 @@ export const NAV_ITEMS = [
 ] as const;
 
 const MOBILE_ITEMS = NAV_ITEMS.filter((item) => item.to !== '/profil');
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function parentPathForBack(pathname: string, search = ''): string | null {
+  if (search) return pathname;
+  if (pathname === '/') return null;
+  if (pathname === '/lernen/chat') return '/lernen';
+  if (pathname === '/lernen/karten' || pathname === '/lernen/quiz') return '/lernen';
+  if (/^\/lernen\/karten\/[^/]+$/.test(pathname)) return '/lernen/karten';
+  if (/^\/lernen\/quiz\/[^/]+$/.test(pathname)) return '/lernen/quiz';
+  if (/^\/erstellen\/dok\/[^/]+$/.test(pathname)) return '/erstellen';
+  if (/^\/dokumente\/[^/]+$/.test(pathname)) return '/dokumente';
+  return '/';
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function isMobileNavActive(to: string, pathname: string): boolean {
+  if (to === '/lernen') return pathname.startsWith('/lernen/') && pathname !== '/lernen/chat';
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 function useOnline(): boolean {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
@@ -70,8 +92,32 @@ export function AppShell({ children }: { children?: ReactNode }) {
   }, [init]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location.pathname]);
+    const main = document.getElementById('main');
+    if (main && typeof main.scrollTo === 'function') main.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let disposed = false;
+    const listeners: { remove: () => Promise<void> }[] = [];
+    void Promise.all([
+      Keyboard.addListener('keyboardWillShow', () => document.documentElement.classList.add('keyboard-open')),
+      Keyboard.addListener('keyboardWillHide', () => window.setTimeout(() => document.documentElement.classList.remove('keyboard-open'), 160)),
+      CapacitorApp.addListener('backButton', () => {
+        const target = parentPathForBack(location.pathname, location.search);
+        if (target) navigate(target, { replace: true });
+        else void CapacitorApp.minimizeApp();
+      }),
+    ]).then((registered) => {
+      if (disposed) registered.forEach((listener) => void listener.remove());
+      else listeners.push(...registered);
+    });
+    return () => {
+      disposed = true;
+      document.documentElement.classList.remove('keyboard-open');
+      listeners.forEach((listener) => void listener.remove());
+    };
+  }, [location.pathname, location.search, navigate]);
 
   const toggleTheme = () => setTheme(resolved === 'dark' ? 'light' : 'dark');
 
@@ -116,6 +162,10 @@ export function AppShell({ children }: { children?: ReactNode }) {
             <Badge tone={availability.ready ? 'success' : 'neutral'} dot className="topbar-ai">
               {availability.ready ? availability.label : 'Offline'}
             </Badge>
+            <button type="button" className="topbar-ai-shortcut" onClick={() => navigate('/lernen/chat')} aria-label="KI-Lernlehrer öffnen">
+              <Sparkles size={18} aria-hidden />
+              <span>KI</span>
+            </button>
             <button type="button" className="topbar-icon" onClick={toggleTheme} aria-label={resolved === 'dark' ? 'Zum hellen Design wechseln' : 'Zum dunklen Design wechseln'} title="Design wechseln">
               {resolved === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
             </button>
@@ -145,7 +195,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
               key={to}
               to={to}
               end={end}
-              className={({ isActive }) => cn('bottom-item', isActive && 'bottom-item-active', to === '/erstellen' && 'bottom-item-create')}
+              aria-current={isMobileNavActive(to, location.pathname) ? 'page' : undefined}
+              className={cn('bottom-item',
+                isMobileNavActive(to, location.pathname) && 'bottom-item-active',
+                to === '/erstellen' && 'bottom-item-create',
+              )}
             >
               <span className="bottom-icon"><Icon size={to === '/erstellen' ? 21 : 20} strokeWidth={1.9} aria-hidden /></span>
               <span className="bottom-label">{label}</span>
