@@ -40,7 +40,7 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 
 Die Datei liegt nach dem Build unter `android/app/build/outputs/apk/debug/app-debug.apk`. Details zu Build, Installation und Release stehen in [`docs/ANDROID.md`](docs/ANDROID.md).
 
-**Android-APK:** [ZENEX study 1.1.0 herunterladen](https://github.com/Baschar2010/ZENEX-study/releases/download/v1.1.0/ZENEX-study-1.1.0-debug.apk) (Debug-Testbuild)
+**Android-APK:** Der lokale UI-Testbuild v1.2.0 wird nach erfolgreichem Build unter `release/` abgelegt. Das öffentliche Release v1.1.0 ist [hier](https://github.com/Baschar2010/ZENEX-study/releases/download/v1.1.0/ZENEX-study-1.1.0-debug.apk) verfügbar.
 
 Die lokale APK und die Prüfgrenzen stehen in [`docs/QUALITY_ASSURANCE.md`](docs/QUALITY_ASSURANCE.md).
 
@@ -51,3 +51,4 @@ Lerndaten werden lokal im Browser beziehungsweise im App-WebView gespeichert. Di
 ## Lizenz
 
 Es wurde noch keine Lizenz festgelegt.
+
