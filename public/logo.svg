@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#131A32"/><stop offset="1" stop-color="#080C18"/>
+    </linearGradient>
+    <linearGradient id="z" x1="260" y1="240" x2="780" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B7BFF"/><stop offset="1" stop-color="#2ED3A6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.3" r="0.7">
+      <stop stop-color="#6D5EF8" stop-opacity="0.45"/><stop offset="1" stop-color="#6D5EF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <circle cx="512" cy="380" r="430" fill="url(#glow)"/>
+  <g opacity="0.25" stroke="#9C8FFF" stroke-width="3" fill="none">
+    <circle cx="512" cy="512" r="330"/>
+    <circle cx="512" cy="512" r="390" stroke-dasharray="14 22"/>
+  </g>
+  <path d="M300 292h424L342 708h382v96H300l382-416H300z" fill="url(#z)"/>
+  <circle cx="300" cy="292" r="18" fill="#2ED3A6"/>
+  <circle cx="724" cy="708" r="14" fill="#8B7BFF"/>
+</svg>

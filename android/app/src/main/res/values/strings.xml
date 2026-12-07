@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ZENEX study</string>
+    <string name="title_activity_main">ZENEX study</string>
+    <string name="package_name">de.baschar2010.zenexstudy</string>
+    <string name="custom_url_scheme">de.baschar2010.zenexstudy</string>
+</resources>
