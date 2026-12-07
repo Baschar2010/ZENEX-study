@@ -25,3 +25,17 @@ Die Release-Metadaten müssen eine passende APK-Datei und einen SHA-256-Digest e
 Die APK wird als Debug-Build erstellt und von Android Build Tools auf Paketkennung, Version, Signatur und Alignment geprüft. In der Build-Umgebung war kein verbundenes Android-Gerät und kein startbereiter Emulator vorhanden. Ein tatsächlicher Installations-, Start-, Benachrichtigungs- und Interaktionstest auf dem Smartphone ist daher nicht belegt.
 
 Die automatischen Prüfungen und der APK-Build sind erfolgreich abgeschlossen. Version 1.1.0 ist als Debug-Testbuild im öffentlichen GitHub-Release verfügbar. Der Android-Debug-Zertifikat-Fingerabdruck stimmt mit dem APK aus v1.0.0 überein. Siehe Repository und Release-Link in der README. Ein echter Installations-/Starttest auf Smartphone oder Emulator bleibt offen.
+
+## UI-Testbuild v1.2.0
+
+Die mobile Navigation, Safe-Area-/Tastaturregeln und Android-Zurücknavigation wurden überarbeitet. Ergänzende Testgrenzen stehen in [ANDROID_UI_QA.md](ANDROID_UI_QA.md). Es erfolgte in dieser Umgebung keine Screenshot-, Emulator- oder Redmi-Installationprüfung. Der lokale v1.2.0-Build ist daher ein Testbuild und wurde nicht veröffentlicht.
+
+## Konkrete v1.2.0-Prüfungen
+
+- Vitest: 14 Testdateien, 81 Tests bestanden.
+- ESLint (`npm run lint`): bestanden.
+- TypeScript (`npm run typecheck`): bestanden.
+- Produktions-Webbuild, Capacitor-Synchronisierung und Android `assembleDebug`: erfolgreich.
+- APK-Metadaten: `de.baschar2010.zenexstudy`, Version `1.2.0`, Anzeigename `ZENEX study`.
+- APK-Signatur (Debug-Zertifikat, v1/v2) und 4-Byte-Zip-Alignment: Build-Tools-Prüfung bestanden.
+- Dateiprüfungen ersetzen keine Installation. Es war kein Emulator konfiguriert; ein Gerätetest und visuelle Screenshots fehlen.

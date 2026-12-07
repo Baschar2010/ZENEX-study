@@ -7,7 +7,7 @@
 - Webverzeichnis: `dist`
 - Mindestversion: Android 6.0 (API 23)
 - Ziel-/Compile-SDK: API 35
-- Version: `1.1.0` (VersionCode `2`)
+- Version: `1.2.0` (VersionCode `3`, lokaler UI-Testbuild)
 
 `npm run android:sync` baut zunächst die Web-App und synchronisiert sie mit den Capacitor-Plugins in `android/`. Nach Änderungen an nativen Plugins oder Capacitor-Einstellungen diesen Befehl erneut ausführen.
 
@@ -60,3 +60,4 @@ gh release create v1.1.0 release\ZENEX-study-1.1.0-debug.apk `
 ```
 
 Kennzeichne eine Debug-APK im Release klar als Testbuild. Für spätere Versionen Version, APK-Dateiname und `versionCode` gemeinsam erhöhen.
+
